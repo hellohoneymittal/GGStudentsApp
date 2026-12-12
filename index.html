@@ -138,7 +138,7 @@
               SHOW_SPECIFIC_DIV('parentMobilePopup');
             "
           >
-            Parent Login
+            Parent Login via Otp
           </button>
           <button class="green" onclick="openLoginScreen()">
             Student Login
@@ -227,7 +227,40 @@
               onclick="submitMobileNumber()"
               disabled
             >
-              Login
+              Send OTP
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="popup" id="parentOtpPopup">
+        <div class="popup-content scrollable-content">
+          <img
+            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            alt="School Logo"
+          />
+          <h2>Verify Mobile Number</h2>
+          <p id="parentOtpSentMessage"></p>
+          <label for="parentOtpBox">Verification code</label>
+          <input
+            type="text"
+            id="parentOtpBox"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="10"
+            placeholder="Enter OTP"
+            required
+          />
+          <div class="error" id="parentOtpError" role="alert"></div>
+          <div class="button-row">
+            <button
+              class="purple"
+              onclick="SHOW_SPECIFIC_DIV('parentMobilePopup')"
+            >
+              Change Number
+            </button>
+            <button class="green" onclick="verifyParentOtp()">
+              Verify OTP
             </button>
           </div>
         </div>

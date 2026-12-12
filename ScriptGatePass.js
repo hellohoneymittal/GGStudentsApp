@@ -1,4 +1,5 @@
 let enteredMobileNumber = "";
+let parentOtpRequestId = "";
 let parentChildrenData = {};
 let parentGatePassData = {};
 let parentOf = "";
@@ -79,41 +80,99 @@ document
 async function submitMobileNumber() {
   let mobileNumber = document.getElementById("parentMobileBox").value;
   let error_div = document.getElementById("parentMobileBoxError");
-  let i;
   error_div.innerHTML = "";
 
-  if (mobileNumber) {
-    mobileNumber = mobileNumber.trim();
-    enteredMobileNumber = mobileNumber;
-
-    //Populating all info blocks
-    for (i = 0; i < parent_label_arr.length; i++) {
-      document.getElementById(parent_label_arr[i]).innerText =
-        `Logged in as : ${enteredMobileNumber}`;
-    }
-
-    parentChildrenData = await CALL_API("CHECK_PARENT_MOBILE", {
-      inputData: mobileNumber,
-    });
-
-    if (parentChildrenData?.status == "success" && parentChildrenData.data) {
-      if (
-        typeof parentChildrenData.data === "string" &&
-        parentChildrenData.data.includes("ERR")
-      ) {
-        SHOW_ERROR_POPUP(parentChildrenData.data.split("ERR: ")[1]);
-        return;
-      }
-
-      SHOW_SPECIFIC_DIV("parentMenuPopup");
-    } else {
-      error_div.innerHTML = "Please enter a valid mobile number!!";
-      return;
-    }
-  } else {
+  mobileNumber = mobileNumber.trim();
+  if (!/^\d{10}$/.test(mobileNumber)) {
     error_div.innerHTML = "Please enter a valid mobile number!!";
     return;
   }
+
+  enteredMobileNumber = mobileNumber;
+  const response = await CALL_API("CHECK_PARENT_MOBILE", {
+    inputData: mobileNumber,
+  });
+  
+  if (typeof response?.data === "string" && response.data.includes("ERR")) {
+    SHOW_ERROR_POPUP(response.data.split("ERR: ")[1]);
+    return;
+  }
+
+  const responseData = response?.data;
+  const otpRequestData = responseData?.output ?? responseData;
+  parentOtpRequestId =
+    responseData?.requestId ??
+    responseData?.request_id ??
+    responseData?.["Request ID"] ??
+    responseData?.output?.requestId ??
+    responseData?.output?.request_id ??
+    responseData?.output?.["Request ID"] ??
+    "";
+
+  if (
+    response?.status === "success" &&
+    (otpRequestData === "OTP_SENT" || otpRequestData?.status === "OTP_SENT") &&
+    parentOtpRequestId
+  ) {
+    document.getElementById("parentOtpSentMessage").innerText =
+      `A verification code was sent to ${enteredMobileNumber}.`;
+    document.getElementById("parentOtpBox").value = "";
+    document.getElementById("parentOtpError").innerText = "";
+    SHOW_SPECIFIC_DIV("parentOtpPopup");
+    return;
+  }
+
+  error_div.innerHTML = "Unable to send OTP. Please check the number and try again.";
+}
+
+async function verifyParentOtp() {
+  const otpInput = document.getElementById("parentOtpBox");
+  const errorDiv = document.getElementById("parentOtpError");
+  const otp = otpInput.value.trim();
+  errorDiv.innerText = "";
+
+  if (!parentOtpRequestId) {
+    errorDiv.innerText = "Please request a new verification code.";
+    return;
+  }
+  if (!/^\d+$/.test(otp)) {
+    errorDiv.innerText = "Enter the numeric verification code.";
+    return;
+  }
+
+  const response = await CALL_API("VERIFY_PARENT_OTP", {
+    requestId: parentOtpRequestId,
+    otp,
+    mobile: enteredMobileNumber,
+  });
+
+  if (typeof response?.data === "string" && response.data.includes("ERR")) {
+    errorDiv.innerText = response.data.split("ERR: ")[1];
+    return;
+  }
+  
+  if (response?.status === "success" && response?.data?.status === "VERIFIED") {
+    parentChildrenData = {
+      ...response,
+      data: {
+        ...response.data,
+        output: response.data.output ?? response.data,
+      },
+    };
+    parentOtpRequestId = "";
+
+    for (const labelId of parent_label_arr) {
+      const label = document.getElementById(labelId);
+      if (label) {
+        label.innerText = `Logged in as : ${enteredMobileNumber}`;
+      }
+    }
+
+    SHOW_SPECIFIC_DIV("parentMenuPopup");
+    return;
+  }
+
+  errorDiv.innerText = "Verification failed. Check the code and try again.";
 }
 
 async function openStudentPassWindow() {
