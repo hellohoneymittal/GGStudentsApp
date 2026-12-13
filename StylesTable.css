@@ -154,6 +154,26 @@
   background-color: #465284;
 }
 
+#fmTable th:nth-child(4),
+#fmTable td:nth-child(4) {
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: top;
+}
+
+@media (max-width: 600px) {
+  #fmTable th:nth-child(4),
+  #fmTable td:nth-child(4) {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+  }
+}
+
 /* =================================
    SORT INDICATORS
 ================================= */

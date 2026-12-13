@@ -865,45 +865,13 @@
 
             <div class="fee-student-list" id="feeStudentList"></div>
 
-            <div class="fee-row">
-              <div class="fee-form-group fee-half">
-                <label class="required">Month</label>
-                <select id="feeMonth" class="fee-input" required>
-                  <option value="">Select Month</option>
-                  <option>January</option>
-                  <option>February</option>
-                  <option>March</option>
-                  <option>April</option>
-                  <option>May</option>
-                  <option>June</option>
-                  <option>July</option>
-                  <option>August</option>
-                  <option>September</option>
-                  <option>October</option>
-                  <option>November</option>
-                  <option>December</option>
-                </select>
-              </div>
-
-              <div class="fee-form-group fee-half">
-                <label class="required">Year</label>
-                <select id="feeYear" class="fee-input">
-                  <!-- Dynamic -->
-                </select>
-              </div>
+            <div class="fee-pending-hint" id="feePendingHint">
+              Expand a student to view pending fees.
             </div>
 
-            <div class="fee-form-group">
-              <label class="required">Amount</label>
-              <input
-                type="number"
-                id="feeAmount"
-                class="fee-input"
-                placeholder="Enter Amount"
-                min="1"
-                step="1"
-                inputmode="numeric"
-              />
+            <div class="fee-total-amount" aria-live="polite">
+              <span>Total Amount</span>
+              <strong id="feeTotalAmount">0</strong>
             </div>
 
             <div class="fee-form-group">

@@ -1621,6 +1621,58 @@ async function CALL_API(apiType, data) {
   }
 }
 
+const WRITE_REQUEST_KEY = "currentWriteRequest";
+let currentWriteRequestId = sessionStorage.getItem(WRITE_REQUEST_KEY);
+let currentWriteRequestSignature = sessionStorage.getItem(
+  `${WRITE_REQUEST_KEY}:signature`,
+);
+
+
+function GENERATE_IDEMPOTENCY_KEY() {
+  return crypto.randomUUID();
+}
+
+
+async function CALL_API_WRITE(apiType, inputData = {}) {
+  const { selectedFile64String, ...signatureData } = inputData;
+  const requestSignature = JSON.stringify({
+    apiType,
+    inputData: {
+      ...signatureData,
+      selectedFile64StringLength: selectedFile64String?.length ?? 0,
+    },
+  });
+
+  if (!currentWriteRequestId || currentWriteRequestSignature !== requestSignature) {
+    currentWriteRequestId = GENERATE_IDEMPOTENCY_KEY();
+    currentWriteRequestSignature = requestSignature;
+    sessionStorage.setItem(WRITE_REQUEST_KEY, currentWriteRequestId);
+    sessionStorage.setItem(`${WRITE_REQUEST_KEY}:signature`, requestSignature);
+  }
+
+  const requestIdForCall = currentWriteRequestId;
+  const updatedData = {
+    ...inputData,
+    idempotencyKey: requestIdForCall,
+  };
+
+  const response = await CALL_API(apiType, updatedData);
+
+  // Clear the key only after confirmed success.
+  if (response?.status === true || response?.status === "success") {
+    if (sessionStorage.getItem(WRITE_REQUEST_KEY) === requestIdForCall) {
+      currentWriteRequestId = null;
+      currentWriteRequestSignature = null;
+      sessionStorage.removeItem(WRITE_REQUEST_KEY);
+      sessionStorage.removeItem(`${WRITE_REQUEST_KEY}:signature`);
+    }
+  }
+
+  return response;
+}
+
+
+
 async function CALL_API_WITH_CACHE(
   apiType,
   inputData = {},
