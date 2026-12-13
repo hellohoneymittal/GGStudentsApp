@@ -346,7 +346,7 @@ function populateProcessedFeeGrid(studentList) {
         fee.status || "Submitted",
         fee.submittedDate || "",
         fee.fileUrl || "",
-        fee.fileUrl ? "View Receipt" : "",
+        fee.fileUrl ? "Screenshot" : "",
         fee.comment || "",
       ]);
     });
