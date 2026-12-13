@@ -143,17 +143,35 @@
 }
 
 .fee-student-item {
-  padding: 5px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid #e1d7cc;
 }
 
-.fee-student-checkbox {
-  width: 18px;
-  height: 18px;
+.fee-student-toggle {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  text-align: left;
+}
+
+.fee-chevron {
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  border-right: 2px solid #52609a;
+  border-bottom: 2px solid #52609a;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.fee-student-toggle[aria-expanded="true"] .fee-chevron {
+  transform: rotate(45deg);
 }
 
 .fee-pdf-preview {
@@ -167,6 +185,91 @@
   font-size: 16px;
   color: #52609a;
   font-weight: 600;
+}
+
+.fee-pending-hint {
+  margin: 10px 0 16px;
+  color: #666;
+  font-size: 13px;
+}
+
+.fee-total-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0 16px;
+  padding: 9px 10px;
+  border-top: 1px solid #d8cfc5;
+  border-bottom: 1px solid #d8cfc5;
+  color: #333;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fee-student-total {
+  color: #222;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fee-pending-list {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 8px 0 10px;
+}
+
+.fee-pending-heading {
+  margin-bottom: 6px;
+  color: #333;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fee-pending-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.fee-pending-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #eaf0fc;
+  color: #111;
+  font-size: 13px;
+}
+
+.fee-pending-table th,
+.fee-pending-table td {
+  padding: 6px 8px;
+  border: 1px solid #8da7e8;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.fee-pending-table th {
+  background: #dce6fa;
+  font-weight: 700;
+}
+
+.fee-pending-table tbody tr {
+  cursor: pointer;
+}
+
+.fee-pending-table tbody tr:hover {
+  background: #e2ebfb;
+}
+
+.fee-pending-table td:first-child,
+.fee-pending-table th:first-child {
+  width: 52px;
+  text-align: center;
+}
+
+.fee-entry-checkbox {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
 }
 
 @media (max-width: 768px) {
@@ -189,12 +292,6 @@
   .fee-student-label {
     font-size: 13px;
     line-height: 1.4;
-  }
-
-  .fee-student-checkbox {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
   }
 
   /* Month & Year */
