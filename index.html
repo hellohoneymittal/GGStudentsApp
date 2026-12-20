@@ -2,10 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#1f2b47" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon.png" />
     <title>Gaurang Gurukul Student's App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <link rel="stylesheet" href="StylesCommon.css" />
     <link rel="stylesheet" href="StylesSpecific.css" />
@@ -19,12 +29,87 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.34/moment-timezone-with-data.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   </head>
   <body>
     <div class="primaryContainerDiv">
+      <header class="app-header">
+        <div class="app-header__inner">
+          <div class="brand">
+            <span class="brand__logo" aria-hidden="true">
+              <img src="Assests/logo.png" alt="" />
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">Gaurang Gurukul</span>
+              <span class="brand__tag" id="headerBrandTag">Student's App</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="header-back"
+            id="headerBackBtn"
+            onclick="goBackToAppHome()"
+            aria-label="Back to Home"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+            <span class="header-back__label"><span class="header-back__extra">Back to </span>Home</span>
+          </button>
+
+          <div class="user-menu" id="headerUserMenu" hidden>
+            <button
+              type="button"
+              class="user-menu__trigger"
+              id="headerUserTrigger"
+              aria-label="Account menu"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="headerUserDropdown"
+              onclick="toggleHeaderUserMenu()"
+            >
+              <span class="user-menu__avatar" aria-hidden="true"></span>
+              <span class="user-menu__text">
+                <span class="user-menu__name" id="headerUserName"></span>
+                <span class="user-menu__role" id="headerUserRole"></span>
+              </span>
+              <svg class="user-menu__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+
+            <div class="user-menu__dropdown" id="headerUserDropdown">
+              <div class="user-menu__info">
+                <span class="user-menu__avatar" aria-hidden="true"></span>
+                <span class="user-menu__info-text">
+                  <span class="user-menu__info-name" id="headerUserInfoName"></span>
+                  <span class="user-menu__info-role" id="headerUserInfoRole"></span>
+                </span>
+              </div>
+              <button type="button" class="user-menu__logout" id="logoutBtn" onclick="onLogoutClick()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <div id="loadingSpinner" style="display: none">
-        <div class="spinner"></div>
+        <!-- thin progress line along the top of the page -->
+        <span class="loader-topbar" aria-hidden="true"></span>
+        <div class="loader" role="status" aria-live="polite">
+          <div class="loader__ring" aria-hidden="true">
+            <span class="loader__logo">
+              <img src="Assests/logo.png" alt="" />
+            </span>
+          </div>
+          <p class="loader__text">
+            Please wait<span class="loader__dots" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+          </p>
+          <span class="loader__bar" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="infoPopup" id="successPopup">
         <div class="infoPopup-content">
@@ -102,7 +187,7 @@
           id="verificationGridSubPopup"
         >
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div
@@ -123,7 +208,7 @@
       <div class="popup" style="display: flex" id="mainMenuPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <h2>Gaurang Gurukul Student's App</h2>
@@ -138,9 +223,15 @@
               SHOW_SPECIFIC_DIV('parentMobilePopup');
             "
           >
-            Parent Login via Otp
+            Parent Login (OTP)
           </button>
-          <button class="green" onclick="openLoginScreen()">
+          <button
+            class="green"
+            onclick="
+              togglePasswordVisibility(false);
+              openLoginScreen();
+            "
+          >
             Student Login
           </button>
           <button
@@ -158,15 +249,30 @@
       <div class="popup" id="passwordPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
-          <input
-            type="text"
-            id="passworTxtBox"
-            placeholder="Student Password"
-            required
-          />
+          <div id="password-field" class="field has-icon float">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <input
+              type="password"
+              id="passworTxtBox"
+              placeholder=" "
+              autocomplete="current-password"
+              required
+            />
+            <label for="passworTxtBox" class="float-label">Student Password</label>
+            <button
+              type="button"
+              class="pw-toggle"
+              onclick="togglePasswordVisibility()"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="pw-toggle__show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+              <svg class="pw-toggle__hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 0 1-4.2-4.2" /><path d="m2 2 20 20" /></svg>
+            </button>
+          </div>
           <div class="error" id="passworTxtBoxError"></div>
           <div class="button-row">
             <button class="purple" onclick="SHOW_SPECIFIC_DIV('mainMenuPopup')">
@@ -196,17 +302,21 @@
       <div class="popup" id="parentMobilePopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
-          <input
-            type="text"
-            id="parentMobileBox"
-            maxlength="10"
-            inputmode="numeric"
-            required
-            placeholder="Registered Mobile Number"
-          />
+          <div class="field has-icon float">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>
+            <input
+              type="text"
+              id="parentMobileBox"
+              maxlength="10"
+              inputmode="numeric"
+              required
+              placeholder=" "
+            />
+            <label for="parentMobileBox" class="float-label">Registered Mobile Number</label>
+          </div>
           <div class="error" id="parentMobileBoxError"></div>
           <div class="button-row">
             <button class="purple" onclick="SHOW_SPECIFIC_DIV('mainMenuPopup')">
@@ -236,21 +346,22 @@
       <div class="popup" id="parentOtpPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
+          <span class="otp-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
+          </span>
           <h2>Verify Mobile Number</h2>
-          <p id="parentOtpSentMessage"></p>
-          <label for="parentOtpBox">Verification code</label>
-          <input
-            type="text"
-            id="parentOtpBox"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="10"
-            placeholder="Enter OTP"
-            required
-          />
+          <p class="otp-sent-message" id="parentOtpSentMessage"></p>
+          <!-- The digit boxes fill this hidden field, which verifyParentOtp reads -->
+          <input type="hidden" id="parentOtpBox" />
+          <div class="otp-boxes" id="parentOtpBoxes" role="group" aria-label="Verification code">
+            <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" />
+            <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 2" />
+            <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 3" />
+            <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit 4" />
+          </div>
           <div class="error" id="parentOtpError" role="alert"></div>
           <div class="button-row">
             <button
@@ -269,7 +380,7 @@
       <div class="popup" id="parentMenuPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="flex">
@@ -277,14 +388,26 @@
               <p id="parent-menu-lbl_user"></p>
             </div>
 
-            <button class="green" onclick="showStudentPassword()">
-              View Student Password
+            <button class="quick-link" onclick="showStudentPassword()">
+              <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              </span>
+              <span class="quick-link__name">View Student Password</span>
+              <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
             </button>
-            <button class="green" onclick="openStudentPassWindow()">
-              Request Student Exit Pass
+            <button class="quick-link" onclick="openStudentPassWindow()">
+              <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+              </span>
+              <span class="quick-link__name">Request Student Exit Pass</span>
+              <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
             </button>
-            <button class="green" onclick="feeDepositEntryClick()">
-              Fee Deposit Entry
+            <button class="quick-link" onclick="feeDepositEntryClick()">
+              <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10" /></svg>
+              </span>
+              <span class="quick-link__name">Fee Deposit Entry</span>
+              <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
             </button>
             <button
               style="display: none"
@@ -294,9 +417,7 @@
               Issue/Query/Feedback
             </button>
 
-            <button class="red" onclick="onLogoutClick()" id="logoutBtn">
-              Logout
-            </button>
+            <button class="red" onclick="onLogoutClick()">Logout</button>
           </div>
         </div>
       </div>
@@ -304,7 +425,7 @@
       <div class="popup" id="userMenuPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
 
@@ -315,8 +436,12 @@
           <br />
           <h2>Student Dashboard</h2>
 
-          <button class="green" onclick="openLeavesWindow()">
-            Apply Leaves
+          <button class="quick-link" onclick="openLeavesWindow()">
+            <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+            </span>
+            <span class="quick-link__name">Apply Leaves</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
           </button>
 
           <div class="accordion-item">
@@ -327,20 +452,36 @@
 
             <div class="accordion-content">
               <div class="question-grid">
-                <button class="green" onclick="openTimeTableWindow()">
-                  My Class Timetable
+                <button class="quick-link" onclick="openTimeTableWindow()">
+                  <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                  </span>
+                  <span class="quick-link__name">My Class Timetable</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
 
-                <button class="green" onclick="openTeacherDetailsWindow()">
-                  My Teachers' Details
+                <button class="quick-link" onclick="openTeacherDetailsWindow()">
+                  <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+                  </span>
+                  <span class="quick-link__name">My Teachers' Details</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
 
-                <button class="green" onclick="openAttendanceDashboard()">
-                  My Attendance
+                <button class="quick-link" onclick="openAttendanceDashboard()">
+                  <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                  </span>
+                  <span class="quick-link__name">My Attendance</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
 
-                <button class="green" onclick="openAcademicReportsScreen()">
-                  My Academic Reports
+                <button class="quick-link" onclick="openAcademicReportsScreen()">
+                  <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg>
+                  </span>
+                  <span class="quick-link__name">My Academic Reports</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
               </div>
             </div>
@@ -354,27 +495,39 @@
 
             <div class="accordion-content">
               <div class="question-grid">
-                <button class="green" onclick="openSyllabusDashboard()">
-                  Examination Syllabus
+                <button class="quick-link" onclick="openSyllabusDashboard()">
+                  <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z" /></svg>
+                  </span>
+                  <span class="quick-link__name">Examination Syllabus</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
 
-                <button class="green" onclick="openDateSheetWindow()">
-                  Examination Datesheet
+                <button class="quick-link" onclick="openDateSheetWindow()">
+                  <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M8 15h.01M12 15h.01M16 15h.01" /></svg>
+                  </span>
+                  <span class="quick-link__name">Examination Datesheet</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
 
-                <button class="green" onclick="openComputerExamWindow()">
-                  My Computers Examination
+                <button class="quick-link" onclick="openComputerExamWindow()">
+                  <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+                  </span>
+                  <span class="quick-link__name">My Computers Examination</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
               </div>
             </div>
           </div>
 
-          <button
-            class="green"
-            onclick="openAdmissionKitOpenScreen()"
-            id="stdYearlyAdmissionKitProcessBtn"
-          >
-            Student Yearly Admission Kit Process
+          <button class="quick-link" onclick="openAdmissionKitOpenScreen()" id="stdYearlyAdmissionKitProcessBtn">
+            <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="M3 8l9 5 9-5M12 13v8" /></svg>
+            </span>
+            <span class="quick-link__name">Student Yearly Admission Kit Process</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
           </button>
 
           <button class="red" onclick="onLogoutClick()">Logout</button>
@@ -384,7 +537,7 @@
       <div class="popup" id="computerExamWindow">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block">
@@ -393,9 +546,27 @@
           <br />
           <h2 id="computerExamHeading"></h2>
 
-          <button class="green" id="showLoginBtn">Login Details</button>
-          <button class="green" id="viewQPBtn">View Question Paper</button>
-          <button class="green" id="openWorkBtn">Open Work Area</button>
+          <button class="quick-link" id="showLoginBtn">
+            <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l3 3" /></svg>
+            </span>
+            <span class="quick-link__name">Login Details</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+          <button class="quick-link" id="viewQPBtn">
+            <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
+            </span>
+            <span class="quick-link__name">View Question Paper</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+          <button class="quick-link" id="openWorkBtn">
+            <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+            </span>
+            <span class="quick-link__name">Open Work Area</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
           <div class="button-row">
             <button class="red" onclick="SHOW_SPECIFIC_DIV('userMenuPopup')">
               Back
@@ -407,7 +578,7 @@
       <div class="popup" id="showAcademicReports">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block">
@@ -427,7 +598,7 @@
       <div class="popup" id="showAttendanceReport">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block">
@@ -487,7 +658,7 @@
       <div class="popup" id="showExamSyllabus">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block">
@@ -537,7 +708,7 @@
       <div class="popup" id="feedbackMenuPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block" id="parent-feedback-menu-div_user">
@@ -574,7 +745,7 @@
       <div class="popup" id="feedbackFormPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block" id="parent-feedback-input-div_user">
@@ -636,7 +807,7 @@
           id="existingFeedbackSubPopup"
         >
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div class="user-info-block">
@@ -654,7 +825,7 @@
       <div class="popup" id="gatePassStudentPopup">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <h2>Student Exit Gate Pass Request</h2>
@@ -802,7 +973,7 @@
       <div class="popup" style="display: none" id="studentLeavesContainer">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <h2>Apply Leave(s)</h2>
@@ -854,7 +1025,7 @@
       <div class="popup" style="display: none" id="feeManagerContainer">
         <div class="popup-content scrollable-content">
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <h2>Fee Deposit Entry System</h2>
@@ -871,52 +1042,31 @@
 
             <div class="fee-total-amount" aria-live="polite">
               <span>Total Amount</span>
-              <strong id="feeTotalAmount">0</strong>
+              <strong>₹ <span id="feeTotalAmount">0</span></strong>
             </div>
 
             <div class="fee-form-group">
-              <label class="required">Screenshot</label>
+              <label class="required">Receipts / Screenshots</label>
 
               <div class="fee-upload-container">
                 <input
                   type="file"
                   id="feeScreenshot"
                   accept="image/png,image/jpeg,image/jpg,application/pdf"
+                  multiple
                   hidden
                 />
 
-                <label for="feeScreenshot" class="fee-upload-btn">
-                  📷 Upload Receipt / Screenshot
+                <label for="feeScreenshot" class="fee-upload-btn" id="feeUploadDrop">
+                  <span class="fee-upload-btn__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+                  </span>
+                  <span class="fee-upload-btn__title">Upload receipts</span>
+                  <span class="fee-upload-btn__hint">JPG, PNG or PDF · up to 10 files · 25 MB total</span>
                 </label>
 
-                <div
-                  class="fee-preview"
-                  id="feePreviewContainer"
-                  style="display: none"
-                >
-                  <img
-                    id="feePreviewImage"
-                    class="fee-preview-image"
-                    style="display: none"
-                    alt="Preview"
-                  />
-
-                  <div
-                    id="feePdfPreview"
-                    class="fee-pdf-preview"
-                    style="display: none"
-                  ></div>
-
-                  <button
-                    type="button"
-                    id="feeRemoveImage"
-                    class="fee-remove-btn"
-                    title="Remove attachment"
-                    onclick="removeFeeAttachment()"
-                  >
-                    ✕
-                  </button>
-                </div>
+                <div class="fee-file-summary" id="feeFileSummary" style="display: none"></div>
+                <div class="fee-file-list" id="feeFileList"></div>
               </div>
             </div>
 

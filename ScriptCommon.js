@@ -64,6 +64,147 @@ function convertDateNew(input) {
   return new Date(input).toLocaleDateString("en-GB");
 }
 
+// Mobile keyboard: keep the focused field visible and the screen scrollable.
+// Android shrinks the page itself (interactive-widget=resizes-content in the
+// viewport meta). iOS does not, so the keyboard height is measured with
+// visualViewport and exposed as --kb-inset, which lifts the bottom of every
+// .popup screen above the keyboard.
+(function setupMobileKeyboard() {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+
+  function updateKeyboardInset() {
+    if (!vv) return;
+    const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // small differences are browser toolbars, not the keyboard
+    const keyboard = inset > 120 ? inset : 0;
+    root.style.setProperty("--kb-inset", `${keyboard}px`);
+    root.classList.toggle("keyboard-open", keyboard > 0);
+  }
+
+  if (vv) {
+    vv.addEventListener("resize", updateKeyboardInset);
+    vv.addEventListener("scroll", updateKeyboardInset);
+  }
+
+  // Fields that bring up the keyboard
+  const TYPING_FIELDS =
+    'input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea';
+
+  document.addEventListener("focusin", function (event) {
+    const field = event.target;
+    if (!(field instanceof Element) || !field.matches(TYPING_FIELDS)) return;
+    if (!field.closest(".popup")) return;
+
+    // wait for the keyboard to finish opening, then bring the field into
+    // view; live search boxes go to the top so their suggestions fit below
+    setTimeout(() => {
+      updateKeyboardInset();
+      const search = field.closest(".liveSearchContainer");
+      // search: label + input at the top; others: field in the middle
+      (search || field).scrollIntoView({
+        block: search ? "start" : "center",
+        behavior: "smooth",
+      });
+    }, 300);
+  });
+})();
+
+// Date fields: calendar tile on the left, a chip
+// on the right saying what the date is ("Today", "Yesterday",
+// "Thu · 3 days ago", "34 yrs ago"); the whole field opens the picker.
+const DATE_FIELD_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>';
+
+// Far-off dates (birthdays, anniversaries) read better in months / years
+function describeDateDistance(days) {
+  const abs = Math.abs(days);
+  if (abs < 60) return `${abs} days`;
+  if (abs < 730) return `${Math.round(abs / 30.44)} months`;
+  return `${Math.floor(abs / 365.25)} yrs`;
+}
+
+function describeDateValue(value) {
+  if (!value) return { text: "Pick a date", tone: "empty" };
+  const [y, m, d] = value.split("-").map(Number);
+  const picked = new Date(y, m - 1, d);
+  if (isNaN(picked)) return { text: "", tone: "empty" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((picked - today) / 86400000);
+  const weekday = picked.toLocaleDateString("en-IN", { weekday: "short" });
+  if (days === 0) return { text: "Today", tone: "today" };
+  if (days === -1) return { text: "Yesterday", tone: "past" };
+  if (days === 1) return { text: "Tomorrow", tone: "future" };
+  // the weekday only helps for nearby dates; far ones just say how far
+  const prefix = Math.abs(days) < 60 ? `${weekday} · ` : "";
+  return days < 0
+    ? { text: `${prefix}${describeDateDistance(days)} ago`, tone: "past" }
+    : { text: `${prefix}in ${describeDateDistance(days)}`, tone: "future" };
+}
+
+function updateDateFieldMeta(input) {
+  const meta = input.parentElement?.querySelector(".date-field__meta");
+  if (!meta) return;
+  const info = describeDateValue(input.value);
+  meta.textContent = info.text;
+  meta.className = `date-field__meta is-${info.tone}`;
+}
+
+function enhanceDateInput(input) {
+  if (input.dataset.enhanced) return;
+  input.dataset.enhanced = "1";
+
+  const wrap = document.createElement("div");
+  wrap.className = "date-field";
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+
+  const icon = document.createElement("span");
+  icon.className = "date-field__icon";
+  icon.innerHTML = DATE_FIELD_ICON;
+  wrap.insertBefore(icon, input);
+
+  const meta = document.createElement("span");
+  meta.className = "date-field__meta";
+  meta.setAttribute("aria-hidden", "true");
+  wrap.appendChild(meta);
+
+  ["input", "change", "blur"].forEach((type) =>
+    input.addEventListener(type, () => updateDateFieldMeta(input)),
+  );
+
+  // the app also fills dates from code (e.g. moveNextStep): keep the chip in
+  // sync with those writes too
+  const descriptor = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  );
+  if (descriptor?.set) {
+    Object.defineProperty(input, "value", {
+      configurable: true,
+      get() {
+        return descriptor.get.call(this);
+      },
+      set(newValue) {
+        descriptor.set.call(this, newValue);
+        updateDateFieldMeta(this);
+      },
+    });
+  }
+
+  // form.reset() fires no input event and skips the setter above
+  input.form?.addEventListener("reset", () =>
+    setTimeout(() => updateDateFieldMeta(input)),
+  );
+
+  updateDateFieldMeta(input);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+});
+
 function ShowPopup(id) {
   document.getElementById(id).style.display = "flex";
 }
@@ -385,6 +526,34 @@ const actions = [
 
  */
 
+// Column name as a CSS hook: "Admin Comment" -> "admin-comment"
+function toTableColumnKey(header) {
+  return String(header ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+// Sorts numbers ("2,000", "₹ 333") and dates ("06 Oct 2026") by value, the rest as text
+function compareTableValues(a, b) {
+  const textA = String(a ?? "").trim();
+  const textB = String(b ?? "").trim();
+
+  const toNumber = (text) =>
+    /^[₹\s]*-?[\d,]+(\.\d+)?$/.test(text) ? Number(text.replace(/[₹,\s]/g, "")) : NaN;
+  const numberA = toNumber(textA);
+  const numberB = toNumber(textB);
+  if (!isNaN(numberA) && !isNaN(numberB)) return numberA - numberB;
+
+  const looksLikeDate = (text) => /\d/.test(text) && /[a-z]{3}|[-/]/i.test(text);
+  const dateA = looksLikeDate(textA) ? Date.parse(textA) : NaN;
+  const dateB = looksLikeDate(textB) ? Date.parse(textB) : NaN;
+  if (!isNaN(dateA) && !isNaN(dateB)) return dateA - dateB;
+
+  return textA.localeCompare(textB, undefined, { numeric: true, sensitivity: "base" });
+}
+
 function fillDynamicTableRows(
   data,
   headerId,
@@ -571,6 +740,7 @@ function fillDynamicTableRows(
     const th = document.createElement("th");
 
     th.textContent = header;
+    th.dataset.col = toTableColumnKey(header);
 
     // Sorting
     if (options.enableSorting) {
@@ -587,19 +757,8 @@ function fillDynamicTableRows(
         }
 
         filteredRows.sort(function (a, b) {
-          const valueA = String(a[columnIndex] ?? "").toLowerCase();
-
-          const valueB = String(b[columnIndex] ?? "").toLowerCase();
-
-          if (valueA < valueB) {
-            return sortDirection === "asc" ? -1 : 1;
-          }
-
-          if (valueA > valueB) {
-            return sortDirection === "asc" ? 1 : -1;
-          }
-
-          return 0;
+          const order = compareTableValues(a[columnIndex], b[columnIndex]);
+          return sortDirection === "asc" ? order : -order;
         });
 
         updateSortIndicators();
@@ -760,6 +919,10 @@ function fillDynamicTableRows(
 
         const value = row[columnIndex] ?? "";
 
+        // data-col lets a screen style one column; data-label names it in card layouts
+        td.dataset.col = toTableColumnKey(header);
+        td.dataset.label = header;
+
         // File URL column
         if (
           options.isFileURLThere &&
@@ -789,11 +952,21 @@ function fillDynamicTableRows(
             link.textContent = value || "File";
 
             link.title = "Open file";
+            link.rel = "noopener";
+            link.className = "table-file-link";
 
             td.appendChild(link);
           } else {
             td.textContent = value;
           }
+        }
+
+        // Status columns (options.statusColumns) show as a coloured pill
+        else if (options.statusColumns?.includes(header) && value !== "") {
+          const pill = document.createElement("span");
+          pill.className = `status-pill status-pill--${toTableColumnKey(value)}`;
+          pill.textContent = value;
+          td.appendChild(pill);
         }
 
         // Normal column
@@ -1140,6 +1313,8 @@ function SHOW_SPECIFIC_DIV(divId) {
     popup.style.display = "none";
   });
 
+  updateHeaderUser(divId);
+
   // Show the specific div with the provided divId
   const targetDiv = document.getElementById(divId);
   if (targetDiv) {
@@ -1318,8 +1493,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
 
   // Create the table element and headers dynamically
   const table = document.createElement("table");
-  table.style.width = "100%";
-  table.style.borderCollapse = "collapse";
 
   const thead = document.createElement("thead");
   thead.id = "confirmationGridTHead";
@@ -1329,9 +1502,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
   columnNames.forEach((column) => {
     const th = document.createElement("th");
     th.textContent = column.displayName; // Use displayName for the header
-    th.style.border = "1px solid #0a0101";
-    th.style.padding = "8px";
-    th.style.textAlign = "left";
     headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);
@@ -1348,8 +1518,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
     columnNames.forEach((column) => {
       const td = document.createElement("td");
       td.textContent = item[column.actualName] ? item[column.actualName] : ""; // Use actualName to access the data
-      td.style.border = "1px solid #0a0101";
-      td.style.padding = "8px";
       row.appendChild(td);
     });
 
