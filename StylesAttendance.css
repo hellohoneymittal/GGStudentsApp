@@ -1,47 +1,52 @@
+/* ---------- Attendance and syllabus reports ---------- */
 .summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .summary-card {
-  background: #fff5ea;
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  padding: 18px 20px;
+  background: linear-gradient(135deg, var(--brand-50), var(--surface));
+  border: 1px solid var(--brand-100);
+  border-radius: var(--radius);
+}
+
+.summary-card h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.summary-card br {
+  display: none;
 }
 
 .summary-card p {
-  font-size: 34px;
-  font-weight: 700;
+  margin: 4px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--brand-700);
 }
 
-.chart-card,
 .table-card {
-  background: #fff5ea;
-  padding: 24px;
-  border-radius: 18px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Reports fit the card: long topic lists wrap instead of scrolling sideways */
+.table-card table {
+  width: 100%;
 }
 
 .section-title {
-  font-size: 22px;
+  padding: 14px 16px;
+  font-size: 1.05rem;
   font-weight: 700;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 768px) {
-  body {
-    padding: 12px;
-  }
-
-  .student-name {
-    font-size: 24px;
-  }
-
-  .summary-card p {
-    font-size: 28px;
-  }
+  color: var(--ink-900);
 }

@@ -32,6 +32,80 @@ document
     submitButton.disabled = false;
   });
 
+// Enter submits the mobile number and the OTP
+document
+  .getElementById("parentMobileBox")
+  .addEventListener("keydown", function (event) {
+    const submitButton = document.getElementById("submitMobileNumberBtn");
+    if (event.key === "Enter" && !submitButton.disabled) submitMobileNumber();
+  });
+
+// OTP: one box per digit; the hidden #parentOtpBox holds the joined code
+const otpDigitBoxes = [...document.querySelectorAll("#parentOtpBoxes .otp-digit")];
+
+function syncParentOtp() {
+  const otp = otpDigitBoxes.map((box) => box.value).join("");
+  document.getElementById("parentOtpBox").value = otp;
+  otpDigitBoxes.forEach((box) => box.classList.toggle("is-filled", !!box.value));
+  document.getElementById("parentOtpBoxes").classList.remove("has-error");
+  document.getElementById("parentOtpError").innerText = "";
+  return otp;
+}
+
+// Puts digits into the boxes from `start` on, then verifies once all are filled
+function fillOtpDigits(digits, start = 0) {
+  [...digits].forEach((digit, offset) => {
+    const box = otpDigitBoxes[start + offset];
+    if (box) box.value = digit;
+  });
+  const next = otpDigitBoxes[Math.min(start + digits.length, otpDigitBoxes.length - 1)];
+  next.focus();
+  if (syncParentOtp().length === otpDigitBoxes.length) verifyParentOtp();
+}
+
+function resetParentOtpBoxes() {
+  otpDigitBoxes.forEach((box) => (box.value = ""));
+  syncParentOtp();
+}
+
+otpDigitBoxes.forEach((box, index) => {
+  box.addEventListener("input", function () {
+    const digits = this.value.replace(/\D/g, "");
+    this.value = "";
+    if (digits) {
+      fillOtpDigits(digits, index);
+    } else {
+      syncParentOtp();
+    }
+  });
+
+  box.addEventListener("keydown", function (event) {
+    if (event.key === "Backspace" && !this.value && index > 0) {
+      otpDigitBoxes[index - 1].value = "";
+      otpDigitBoxes[index - 1].focus();
+      syncParentOtp();
+      event.preventDefault();
+    } else if (event.key === "ArrowLeft" && index > 0) {
+      otpDigitBoxes[index - 1].focus();
+    } else if (event.key === "ArrowRight" && index < otpDigitBoxes.length - 1) {
+      otpDigitBoxes[index + 1].focus();
+    } else if (event.key === "Enter") {
+      verifyParentOtp();
+    }
+  });
+
+  box.addEventListener("paste", function (event) {
+    const digits = (event.clipboardData?.getData("text") ?? "").replace(/\D/g, "");
+    if (!digits) return;
+    event.preventDefault();
+    fillOtpDigits(digits.slice(0, otpDigitBoxes.length - index), index);
+  });
+
+  box.addEventListener("focus", function () {
+    this.select();
+  });
+});
+
 // Event listener for student gate pass checkbox
 document
   .getElementById("gpStudentList")
@@ -114,11 +188,12 @@ async function submitMobileNumber() {
     (otpRequestData === "OTP_SENT" || otpRequestData?.status === "OTP_SENT") &&
     parentOtpRequestId
   ) {
+    // The OTP is always sent on WhatsApp
     document.getElementById("parentOtpSentMessage").innerText =
-      `A verification code was sent to ${enteredMobileNumber}.`;
-    document.getElementById("parentOtpBox").value = "";
-    document.getElementById("parentOtpError").innerText = "";
+      `A verification code has been sent to ${enteredMobileNumber} on WhatsApp.`;
+    resetParentOtpBoxes();
     SHOW_SPECIFIC_DIV("parentOtpPopup");
+    otpDigitBoxes[0].focus();
     return;
   }
 
@@ -135,8 +210,9 @@ async function verifyParentOtp() {
     errorDiv.innerText = "Please request a new verification code.";
     return;
   }
-  if (!/^\d+$/.test(otp)) {
-    errorDiv.innerText = "Enter the numeric verification code.";
+  if (!/^\d+$/.test(otp) || otp.length !== otpDigitBoxes.length) {
+    errorDiv.innerText = `Please enter all ${otpDigitBoxes.length} digits.`;
+    otpDigitBoxes.find((box) => !box.value)?.focus();
     return;
   }
 
@@ -147,7 +223,7 @@ async function verifyParentOtp() {
   });
 
   if (typeof response?.data === "string" && response.data.includes("ERR")) {
-    errorDiv.innerText = response.data.split("ERR: ")[1];
+    showParentOtpError(response.data.split("ERR: ")[1]);
     return;
   }
   
@@ -172,7 +248,15 @@ async function verifyParentOtp() {
     return;
   }
 
-  errorDiv.innerText = "Verification failed. Check the code and try again.";
+  showParentOtpError("Incorrect OTP. Please try again.");
+}
+
+// Marks the boxes red and clears them for another try
+function showParentOtpError(message) {
+  resetParentOtpBoxes();
+  document.getElementById("parentOtpBoxes").classList.add("has-error");
+  document.getElementById("parentOtpError").innerText = message;
+  otpDigitBoxes[0].focus();
 }
 
 async function openStudentPassWindow() {
@@ -360,4 +444,73 @@ function showStudentPassword() {
     "",
     ["Ok"],
   );
+  addPasswordCopyButtons();
+}
+
+// A copy button beside each password in the student password grid
+function addPasswordCopyButtons() {
+  const table = document.getElementById("verifyDetailsGridTable_0");
+  if (!table) return;
+
+  const passwordColumn = [...table.querySelectorAll("thead th")].findIndex(
+    (th) => th.textContent.trim() === "Password",
+  );
+  if (passwordColumn < 0) return;
+
+  table.querySelectorAll("tbody tr").forEach((row) => {
+    const cell = row.children[passwordColumn];
+    const password = cell?.textContent.trim();
+    if (!password) return;
+
+    const value = document.createElement("span");
+    value.className = "copy-value__text";
+    value.textContent = password;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-btn";
+    button.title = "Copy password";
+    button.setAttribute("aria-label", `Copy password ${password}`);
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>' +
+      '<span class="copy-btn__label">Copy</span>';
+    button.addEventListener("click", () => copyTextToClipboard(password, button));
+
+    const wrap = document.createElement("span");
+    wrap.className = "copy-value";
+    wrap.append(value, button);
+    cell.replaceChildren(wrap);
+  });
+}
+
+// The Clipboard API needs https or localhost; elsewhere fall back to execCommand
+async function copyTextToClipboard(text, button) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(helper);
+    helper.select();
+    copied = document.execCommand("copy");
+    helper.remove();
+  }
+
+  if (!copied) {
+    SHOW_ERROR_POPUP("Could not copy. Please select the password and copy it.");
+    return;
+  }
+
+  const label = button.querySelector(".copy-btn__label");
+  button.classList.add("is-copied");
+  label.textContent = "Copied";
+  clearTimeout(button.copyResetTimer);
+  button.copyResetTimer = setTimeout(() => {
+    button.classList.remove("is-copied");
+    label.textContent = "Copy";
+  }, 1500);
 }
