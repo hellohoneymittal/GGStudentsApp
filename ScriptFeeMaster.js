@@ -530,7 +530,7 @@ function populateProcessedFeeGrid(studentList, legacyRecords = []) {
         fee.status || "Submitted",
         fee.submittedDate || "",
         fee.fileUrl || "",
-        fee.fileUrl ? "View Receipt" : "",
+        fee.fileUrl ? "Screenshot" : "",
         fee.comment || "",
         fee.adminComment || fee.sewakartaComment || "",
       ]);
